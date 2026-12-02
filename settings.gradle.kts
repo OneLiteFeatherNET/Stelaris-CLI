@@ -23,7 +23,7 @@ dependencyResolutionManagement {
     }
     versionCatalogs {
         create("libs") {
-            version("kotlin", "2.4.21")
+            version("kotlin", "2.5.0")
             version("bom", "1.8.9")
             version("junit", "6.1.3")
             version("dartpoet", "2.8.0")
