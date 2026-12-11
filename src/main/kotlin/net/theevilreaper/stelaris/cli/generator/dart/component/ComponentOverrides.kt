@@ -22,12 +22,15 @@ import net.minestom.server.item.component.Food
 import net.minestom.server.item.component.ItemBlockState
 import net.minestom.server.item.component.KineticWeapon
 import net.minestom.server.item.component.PiercingWeapon
+import net.minestom.server.item.component.SignText
 import net.minestom.server.item.component.SwingAnimation
 import net.minestom.server.item.component.Tool
 import net.minestom.server.item.component.TypedCustomData
 import net.minestom.server.item.component.UseCooldown
 import net.minestom.server.item.component.UseEffects
 import net.minestom.server.item.component.Weapon
+import net.minestom.server.loot.number.ResolvableFloat
+import net.minestom.server.loot.number.ResolvableInt
 import net.minestom.server.potion.PotionEffect
 import net.minestom.server.potion.PotionType
 
@@ -100,6 +103,20 @@ class ComponentOverrides(
                 "minecraft:minimum_attack_charge" to { _ -> FloatSchema(min = 0.0, max = 1.0) },
                 "minecraft:potion_duration_scale" to { _ -> FloatSchema(min = 0.0) },
                 "minecraft:lore" to { _ -> ListSchema(TextSchema, maxLength = 256) },
+                "minecraft:villager_food" to { _ ->
+                    ObjectSchema(mapOf("nutrition" to ComponentField(IntSchema(min = 1))))
+                },
+                "minecraft:mob_visibility" to { _ ->
+                    ObjectSchema(
+                        mapOf(
+                            "targeting_entity_types" to ComponentField(RegistryTagSchema("entity_type")),
+                            "visibility" to ComponentField(FloatSchema(min = 0.0, max = 10.0)),
+                        )
+                    )
+                },
+                // A sign always has four lines
+                "minecraft:sign_text_front" to { resolver -> signText(resolver) },
+                "minecraft:sign_text_back" to { resolver -> signText(resolver) },
                 // Minestom unwraps these values, the vanilla format has an object around them
                 "minecraft:enchantable" to { _ -> ObjectSchema(mapOf("value" to ComponentField(IntSchema(min = 1)))) },
                 "minecraft:repairable" to { _ ->
@@ -126,7 +143,14 @@ class ComponentOverrides(
                         )
                     )
                 },
-                "minecraft:pot_decorations" to { _ -> ListSchema(KeySchema("item"), maxLength = 4) },
+                // Item stacks in Minestom, only the item of each side is offered
+                "minecraft:pot_decorations" to { _ ->
+                    ObjectSchema(
+                        listOf("back", "left", "right", "front").associateWith {
+                            ComponentField(KeySchema("item"), optional = true)
+                        }
+                    )
+                },
                 "minecraft:attribute_modifiers" to { resolver ->
                     ListSchema(
                         ObjectSchema(
@@ -231,6 +255,9 @@ class ComponentOverrides(
                 TypedCustomData::class.java to UnsupportedSchema("TypedCustomData"),
                 ItemBlockState::class.java to UnsupportedSchema("ItemBlockState"),
                 EnchantmentList::class.java to UnsupportedSchema("EnchantmentList"),
+                // A number or the key of a provider, only the number is offered
+                ResolvableInt::class.java to IntSchema(),
+                ResolvableFloat::class.java to FloatSchema(),
             ),
             fieldNames = mapOf(
                 Food::class.java to mapOf("saturationModifier" to "saturation"),
@@ -291,26 +318,27 @@ class ComponentOverrides(
             categories = categories(
                 ComponentCategory.PROPERTIES to listOf(
                     "max_stack_size", "damage", "max_damage", "unbreakable", "repairable", "repair_cost",
-                    "damage_resistant", "break_sound",
+                    "damage_resistant", "break_sound", "compostable", "cooking_fuel", "brewing_fuel", "villager_food",
                 ),
                 ComponentCategory.DISPLAY to listOf(
                     "custom_name", "item_name", "lore", "item_model", "custom_model_data", "rarity", "tooltip_display",
-                    "tooltip_style", "enchantment_glint_override", "dyed_color", "map_color", "profile", "trim",
+                    "tooltip_style", "enchantment_glint_override", "dyed_color", "profile", "trim",
                 ),
                 ComponentCategory.ENCHANTMENT to listOf("enchantments", "stored_enchantments", "enchantable"),
                 ComponentCategory.COMBAT to listOf(
                     "attribute_modifiers", "weapon", "attack_range", "kinetic_weapon", "piercing_weapon",
-                    "blocks_attacks", "swing_animation", "minimum_attack_charge", "damage_type", "death_protection",
+                    "blocks_attacks", "attack_animation", "interact_animation", "minimum_attack_charge", "damage_type", "death_protection",
                 ),
-                ComponentCategory.TOOL to listOf("tool", "can_break", "can_place_on"),
-                ComponentCategory.EQUIPMENT to listOf("equippable", "glider"),
+                ComponentCategory.TOOL to listOf("tool", "can_break", "can_place_on", "block_transformer"),
+                ComponentCategory.EQUIPMENT to listOf("equippable", "glider", "mob_visibility"),
                 ComponentCategory.CONSUMABLE to listOf(
                     "food", "consumable", "use_cooldown", "use_effects", "use_remainder", "potion_contents",
                     "potion_duration_scale", "suspicious_stew_effects", "ominous_bottle_amplifier",
                 ),
                 ComponentCategory.DECORATION to listOf(
                     "banner_patterns", "base_color", "pot_decorations", "provides_banner_patterns",
-                    "provides_trim_material", "dye",
+                    "provides_trim_material", "provides_pottery_pattern", "dye", "sign_text_front", "sign_text_back",
+                    "waxed",
                 ),
                 ComponentCategory.SPECIAL to listOf(
                     "fireworks", "firework_explosion", "instrument", "jukebox_playable", "note_block_sound",
@@ -335,6 +363,18 @@ class ComponentOverrides(
 
         private fun blockPredicates(): ComponentSchema =
             ListSchema(ObjectSchema(mapOf("blocks" to ComponentField(RegistryTagSchema("block")))))
+
+        private fun signText(resolver: ComponentSchemaResolver): ComponentSchema {
+            val lines = ListSchema(TextSchema, maxLength = SignText.LINES, minLength = SignText.LINES)
+            return ObjectSchema(
+                mapOf(
+                    "messages" to ComponentField(lines),
+                    "filtered_messages" to ComponentField(lines, optional = true),
+                    "color" to ComponentField(resolver.schemaOf(DyeColor::class.java)),
+                    "has_glowing_text" to ComponentField(BoolSchema),
+                )
+            )
+        }
 
         private fun filteredText(text: ComponentSchema): ComponentSchema = ObjectSchema(
             mapOf(

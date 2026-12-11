@@ -1,6 +1,7 @@
 package net.theevilreaper.stelaris.cli.generator.dart.world
 
 import com.google.auto.service.AutoService
+import net.minestom.server.MinecraftServer
 import net.minestom.server.world.biome.Biome
 import net.theevilreaper.dartpoet.DartFile
 import net.theevilreaper.dartpoet.DartModifier
@@ -36,7 +37,7 @@ class BiomeGenerator : BaseGenerator(
 
     override fun generate(outputPath: Path) {
         val folder = checkPackageFolder(outputPath, packageName)
-        val registry = Biome.createDefaultRegistry()
+        val registry = MinecraftServer.getBiomeRegistry()
         val enumEntries = mutableListOf<EnumEntrySpec>()
 
         val distinctEntries = registry.values()

@@ -50,6 +50,13 @@ class DataComponentCatalogTest {
     }
 
     @Test
+    fun `test sign text has exactly four lines`() {
+        val sign = specs.getValue("minecraft:sign_text_front").schema as ObjectSchema
+        assertEquals(ListSchema(TextSchema, maxLength = 4, minLength = 4), sign.fields.getValue("messages").schema)
+        assertTrue(sign.fields.getValue("filtered_messages").optional)
+    }
+
+    @Test
     fun `test food uses vanilla field names`() {
         val food = specs.getValue("minecraft:food").schema as ObjectSchema
         assertEquals(setOf("nutrition", "saturation", "can_always_eat"), food.fields.keys)

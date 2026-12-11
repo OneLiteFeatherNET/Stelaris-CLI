@@ -16,6 +16,10 @@ class ComponentSchemaTest {
         assertEquals("ColorSchema()", ColorSchema.toDart())
         assertEquals("EnumSchema(['common', 'rare'])", EnumSchema(listOf("common", "rare")).toDart())
         assertEquals("ListSchema(TextSchema(), maxLength: 256)", ListSchema(TextSchema, 256).toDart())
+        assertEquals(
+            "ListSchema(TextSchema(), minLength: 4, maxLength: 4)",
+            ListSchema(TextSchema, maxLength = 4, minLength = 4).toDart()
+        )
         assertEquals("UnsupportedSchema('Map<String, String>')", UnsupportedSchema("Map<String, String>").toDart())
     }
 
