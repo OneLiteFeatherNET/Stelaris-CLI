@@ -58,6 +58,8 @@ class ComponentSchemaCodecTest {
         "wolf_variant" to "minecraft:pale",
         "wolf_sound_variant" to "minecraft:classic",
         "zombie_nautilus_variant" to "minecraft:temperate",
+        "block_transformer" to "minecraft:axe",
+        "decorated_pot_pattern" to "minecraft:angler",
     )
 
     /**
@@ -111,7 +113,9 @@ class ComponentSchemaCodecTest {
             else -> JsonArray().apply { add(sampleKeys[schema.registry] ?: "minecraft:stone") }
         }
         is EnumSchema -> JsonPrimitive(schema.values.first())
-        is ListSchema -> sample(schema.element, withOptional, asTag)?.let { element -> JsonArray().apply { add(element) } }
+        is ListSchema -> sample(schema.element, withOptional, asTag)?.let { element ->
+            JsonArray().apply { repeat((schema.minLength ?: 1).coerceAtLeast(1)) { add(element) } }
+        }
         is ObjectSchema -> {
             val value = JsonObject()
             schema.fields.forEach { (name, field) ->
