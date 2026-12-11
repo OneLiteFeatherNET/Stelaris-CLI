@@ -4,6 +4,7 @@ import com.google.auto.service.AutoService
 import net.kyori.adventure.text.TranslatableComponent
 import net.minestom.server.MinecraftServer
 import net.minestom.server.item.enchant.Enchantment
+import net.minestom.server.registry.TagKey
 import net.theevilreaper.dartpoet.DartFile
 import net.theevilreaper.dartpoet.DartModifier
 import net.theevilreaper.dartpoet.clazz.ClassSpec
@@ -43,7 +44,7 @@ class EnchantmentGenerator : BaseGenerator(
         val enchantmentFolder = checkPackageFolder(outputPath, packageName)
         val enchantmentData: MutableCollection<Enchantment> = MinecraftServer.getEnchantmentRegistry().values()
         val mappedEnchantments: Map<EnchantmentGroup, List<Enchantment>> = enchantmentData.mapNotNull { enchantment ->
-            val key = enchantment.supportedItems().key()?.key()?.asString() ?: EMPTY_STRING
+            val key = (enchantment.supportedItems() as? TagKey<*>)?.key()?.asString() ?: EMPTY_STRING
             val group = EnchantmentGroup.matchGroup(key)
             if (group == null) {
                 null  // ignore this enchantment in the grouping

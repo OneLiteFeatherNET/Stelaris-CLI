@@ -6,6 +6,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.util.RGBLike
 import net.minestom.server.registry.Holder
 import net.minestom.server.registry.RegistryKey
+import net.minestom.server.registry.HolderSet
 import net.minestom.server.registry.RegistryTag
 import net.theevilreaper.stelaris.cli.util.StringHelper
 import java.lang.reflect.GenericArrayType
@@ -51,7 +52,8 @@ class ComponentSchemaResolver(private val overrides: ComponentOverrides = Compon
             RegistryKey::class.java.isAssignableFrom(raw) || Holder::class.java.isAssignableFrom(raw) ->
                 KeySchema(registryOf(arguments[0]))
             // A tag is written either as '#tag' or as a list of keys
-            RegistryTag::class.java.isAssignableFrom(raw) -> RegistryTagSchema(registryOf(arguments[0]))
+            HolderSet::class.java.isAssignableFrom(raw) || RegistryTag::class.java.isAssignableFrom(raw) ->
+                RegistryTagSchema(registryOf(arguments[0]))
             // The type arguments of a map, record or anything else can't be expressed in a schema
             else -> {
                 val resolved = resolveClass(raw, visiting)
