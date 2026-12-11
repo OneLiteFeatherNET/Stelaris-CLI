@@ -71,10 +71,11 @@ data class EnumSchema(val values: List<String>) : ComponentSchema {
     override fun toDart(): String = "EnumSchema([${values.joinToString(", ", transform = DartSource::string)}])"
 }
 
-data class ListSchema(val element: ComponentSchema, val maxLength: Int? = null) : ComponentSchema {
+data class ListSchema(val element: ComponentSchema, val maxLength: Int? = null, val minLength: Int? = null) : ComponentSchema {
     override fun toDart(): String {
+        val minLengthArgument = minLength?.let { ", minLength: $it" } ?: ""
         val maxLengthArgument = maxLength?.let { ", maxLength: $it" } ?: ""
-        return "ListSchema(${element.toDart()}$maxLengthArgument)"
+        return "ListSchema(${element.toDart()}$minLengthArgument$maxLengthArgument)"
     }
 
     override fun unsupported(): List<UnsupportedSchema> = element.unsupported()
