@@ -51,7 +51,7 @@ class TrimMaterialGenerator : BaseGenerator(
                 EnumEntrySpec.builder(variableName)
                     .parameter(EnumParameterSpec.positional("%C", displayName))
                     .parameter(EnumParameterSpec.positional("%C", key))
-                    .parameter(EnumParameterSpec.positional("%C", material.assetName()))
+                    .parameter(EnumParameterSpec.positional("%C", material.paletteId().value().substringAfterLast('/')))
                     .build()
             )
         }
