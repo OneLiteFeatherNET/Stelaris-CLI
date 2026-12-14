@@ -32,7 +32,7 @@ class SoundTypeGenerator : BaseGenerator(
             .keyed(className)
             .apply {
                 entries.forEach { soundType ->
-                    enumProperty(EnumEntrySpec.builder(soundType.type)
+                    enumProperty(EnumEntrySpec.builder(StringHelper.toLowerCamelCase(soundType.type))
                         .parameter(
                             EnumParameterSpec.positional(
                                 "%C",
