@@ -36,16 +36,16 @@ class SoundEventGenerator : BaseGenerator(
 
         val enumFiles = mutableListOf<DartFileBuilder>()
         mappedEntries.forEach { (key, value) ->
-            val className = "${key.type.replaceFirstChar { it.uppercase() }}Sound"
+            val className = "${StringHelper.toLowerCamelCase(key.type).replaceFirstChar { it.uppercase() }}Sound"
             val fileName = "${key.type}_sound"
 
-            val enumEntries = value
-                .sortedBy { it.key().asString() }
-                .distinctBy {
-                    val parts = it.key().value().split(".")
-                    if (parts.size >= 2) "${parts[1]}_${parts.last()}" else parts.last()
-                }
-                .map { buildEnumEntry(it.key()) }
+            val sortedSounds = value.sortedBy { it.key().asString() }
+            val duplicates = sortedSounds.groupBy { SoundHelper.enumName(it.key()) }.filterValues { it.size > 1 }
+            check(duplicates.isEmpty()) {
+                "Sound events share an enum name in $className: " +
+                    duplicates.entries.joinToString { (name, sounds) -> "$name <- ${sounds.map { it.key().asString() }}" }
+            }
+            val enumEntries = sortedSounds.map { buildEnumEntry(it.key()) }
 
             val enumClass = ClassSpec.enumClass(className)
                 .keyed(className)
@@ -78,16 +78,12 @@ class SoundEventGenerator : BaseGenerator(
     }
 
     private fun buildEnumEntry(soundKey: Key): EnumEntrySpec {
-        val parts = soundKey.value().split(".")
-        require(parts.size >= 2) { "Invalid sound key: ${soundKey.value()}" }
+        val nameParts = SoundHelper.nameSegments(soundKey)
+        val displayName = StringHelper.mapDisplayName(
+            listOf(nameParts.first(), nameParts.drop(1).joinToString("_")).filter { it.isNotEmpty() }.joinToString(" ")
+        )
 
-        val soundType = parts[1]
-        val variant = parts.last()
-
-        val enumName = StringHelper.toLowerCamelCase("${soundType}_${variant}")
-        val displayName = StringHelper.mapDisplayName("$soundType $variant")
-
-        return EnumEntrySpec.builder(enumName)
+        return EnumEntrySpec.builder(SoundHelper.enumName(soundKey))
             .parameter(EnumParameterSpec.positional("%C", displayName))
             .parameter(EnumParameterSpec.positional("%C", soundKey.asString()))
             .build()
