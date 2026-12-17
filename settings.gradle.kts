@@ -30,7 +30,7 @@ dependencyResolutionManagement {
             version("guava", "33.7.2-jre")
             version("jgit", "8.0.0.202612020050-r")
             version("shadow", "9.6.1")
-            version("ksp", "2.3.15")
+            version("ksp", "2.3.16")
             version("adventure", "5.2.0")
 
             library("mycelium.bom", "net.onelitefeather", "mycelium-bom").versionRef("bom")
