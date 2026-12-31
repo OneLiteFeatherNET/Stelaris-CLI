@@ -26,7 +26,7 @@ dependencyResolutionManagement {
             version("kotlin", "2.5.0")
             version("bom", "1.9.1")
             version("junit", "6.1.3")
-            version("dartpoet", "2.8.0")
+            version("dartpoet", "2.9.0")
             version("guava", "33.7.2-jre")
             version("jgit", "8.0.0.202612020050-r")
             version("shadow", "9.6.1")
